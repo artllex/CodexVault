@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Security;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using WindowsSecretManager.Core;
 
@@ -130,6 +131,29 @@ public partial class MainWindow : Window
         finally { value = string.Empty; }
     }
 
+    private void SecretList_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.C || Keyboard.Modifiers != ModifierKeys.Control || _showingRecoveryCodes) return;
+        e.Handled = true;
+        if (!e.IsRepeat) CopyPath_Click(sender, e);
+    }
+
+    private void CopyPath_Click(object sender, RoutedEventArgs e)
+    {
+        if (_showingRecoveryCodes || SelectedName is not { } path) return;
+        try
+        {
+            Clipboard.SetText(path);
+            _clipboardTimer.Stop();
+            _copiedClipboardSequence = 0;
+            ShowTemporaryStatus("Skopiowano ścieżkę.", "Path copied.");
+        }
+        catch (ExternalException)
+        {
+            ShowTemporaryStatus("Schowek niedostępny. Spróbuj ponownie.", "Clipboard unavailable. Try again.");
+        }
+    }
+
     private async void Copy_Click(object sender, RoutedEventArgs e)
     {
         if (SelectedName is not { } name) return;
@@ -202,7 +226,11 @@ public partial class MainWindow : Window
             ? T.Get(_language, $"Liczba wpisów: {_allNames.Count}", $"Entries: {_allNames.Count}")
             : T.Get(_language, $"Wyniki: {visibleCount} z {_allNames.Count}", $"Results: {visibleCount} of {_allNames.Count}");
     }
-    private void SecretList_SelectionChanged(object sender, SelectionChangedEventArgs e) { var enabled = SelectedName is not null; RotateButton.IsEnabled = RevealButton.IsEnabled = CopyButton.IsEnabled = DeleteButton.IsEnabled = enabled; }
+    private void SecretList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        var enabled = SelectedName is not null;
+        RotateButton.IsEnabled = RevealButton.IsEnabled = CopyButton.IsEnabled = CopyPathButton.IsEnabled = DeleteButton.IsEnabled = enabled;
+    }
 
     private void PolishButton_Click(object sender, RoutedEventArgs e)
     {
@@ -227,8 +255,11 @@ public partial class MainWindow : Window
         RecoveryCodesButton.Content = _showingRecoveryCodes ? T.Get(_language, "Sekrety", "Secrets") : T.Get(_language, "Kody odzyskiwania", "Recovery codes");
         RotateButton.Content = T.Get(_language, "↻  Zmień", "↻  Rotate");
         RevealButton.Content = _showingRecoveryCodes ? T.Get(_language, "◉  Pokaż kody", "◉  Reveal codes") : T.Get(_language, "◉  Pokaż", "◉  Reveal");
+        CopyPathButton.Content = T.Get(_language, "Kopiuj ścieżkę", "Copy path");
+        CopyPathButton.ToolTip = T.Get(_language, "Kopiuj samą ścieżkę z listy (Ctrl+C)", "Copy only the path from the list (Ctrl+C)");
         CopyButton.Content = T.Get(_language, "▣  Kopiuj", "▣  Copy");
-        CopyButton.Visibility = _showingRecoveryCodes ? Visibility.Collapsed : Visibility.Visible;
+        CopyButton.ToolTip = T.Get(_language, "Kopiuj wartość sekretu", "Copy secret value");
+        CopyPathButton.Visibility = CopyButton.Visibility = _showingRecoveryCodes ? Visibility.Collapsed : Visibility.Visible;
         DeleteButton.Content = T.Get(_language, "Usuń", "Delete");
         RefreshButton.Content = T.Get(_language, "Odśwież", "Refresh");
         ArchiveButton.Content = T.Get(_language, "Import / eksport", "Import / export");

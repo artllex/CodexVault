@@ -21,6 +21,7 @@ API keys often end up in `.env` files, scripts, terminal history, or source cont
 
 - Values are never saved in Codex Vault configuration or ordinary files.
 - The list displays names only, never secret values.
+- Select a secret and click **Copy path** or press **Ctrl+C** on the list to copy its full name. **Copy** copies the secret value.
 - Windows Hello protects the first reveal, copy, rotate, import, or export operation in each application session.
 - The polished dark UI is available in English and Polish and includes search.
 - Recovery-code sets can be entered manually or imported from a text file.
@@ -33,8 +34,8 @@ API keys often end up in `.env` files, scripts, terminal history, or source cont
 
 Ready-to-use builds are available under **[Releases](https://github.com/artllex/CodexVault/releases/latest)**:
 
-- `CodexVault-Setup-1.4.1-win-x64.exe` — installer and in-place upgrade for an older version;
-- `CodexVault-1.4.1-win-x64.zip` — portable version that requires no installation.
+- `CodexVault-Setup-1.4.2-win-x64.exe` — installer and in-place upgrade for an older version;
+- `CodexVault-1.4.2-win-x64.zip` — portable version that requires no installation.
 
 Both packages are self-contained and do not require a preinstalled .NET runtime. The application is not yet signed with a commercial code-signing certificate, so SmartScreen or antivirus software may show a reputation warning. SHA-256 checksums are published with every release.
 

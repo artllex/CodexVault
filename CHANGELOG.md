@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.2 — 2026-12-30
+
+- Added Copy path beside Copy and Ctrl+C on the secret list to copy the selected entry name without reading its value.
+
 ## 1.4.1 — 2026-09-13
 
 - Increased the task list's DPI-aware internal checkbox inset so the desktop-shortcut checkbox remains fully visible.
